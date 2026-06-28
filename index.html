@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PulseNews - Swipeable Short News</title>
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Get the latest news summarized in short, swipeable cards. Choose from multiple categories, listen to news read aloud, and customize your experience.">
+  <meta name="keywords" content="news, shorts, swipe news, inshorts clone, summarizer, audio news">
+  
+  <!-- Premium Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons Library -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="app">
+
+  <!-- Transparent Glass Header -->
+  <header class="app-header">
+    <button class="header-btn" id="menuToggleBtn" aria-label="Open Menu">
+      <i data-lucide="menu"></i>
+    </button>
+    <div class="app-branding">
+      <span class="logo-pulse"></span>
+    </div>
+    <div class="header-actions">
+      <button class="header-btn" id="settingsToggleBtn" aria-label="Open Settings">
+        <i data-lucide="settings"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Left Sidebar / Category Drawer -->
+  <aside class="sidebar-drawer" id="sidebarDrawer">
+    <div class="drawer-overlay" id="drawerOverlay"></div>
+    <div class="drawer-content">
+      <div class="drawer-header">
+        <h2>Discover</h2>
+        <button class="close-btn" id="drawerCloseBtn"><i data-lucide="x"></i></button>
+      </div>
+      
+      <div class="drawer-body">
+        <!-- Feed Type Switcher -->
+        <div class="feed-toggle-container">
+          <button class="feed-tab active" id="tabFeed" data-tab="feed">Live News</button>
+          <button class="feed-tab" id="tabBookmarks" data-tab="bookmarks">Bookmarks (<span id="bookmarkCount">0</span>)</button>
+        </div>
+
+        <section class="drawer-section categories-section">
+          <h3>Categories</h3>
+          <div class="categories-grid" id="categoriesGrid">
+            <!-- Dynamically populated categories -->
+          </div>
+        </section>
+        
+        <section class="drawer-section settings-section">
+          <h3>Preferences</h3>
+          
+          <div class="setting-item">
+            <label for="countrySelect"><i data-lucide="globe"></i> Region</label>
+            <select id="countrySelect" class="styled-select">
+              <option value="in">🇮🇳 India</option>
+              <option value="us">🇺🇸 United States</option>
+              <option value="gb">🇬🇧 United Kingdom</option>
+              <option value="au">🇦🇺 Australia</option>
+            </select>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-label-row">
+              <label for="speechRateRange"><i data-lucide="volume-2"></i> Reading Speed</label>
+              <span id="speechRateValue">1.0x</span>
+            </div>
+            <input type="range" id="speechRateRange" min="0.6" max="1.8" step="0.1" value="1.0" class="styled-range">
+          </div>
+
+          <div class="setting-item">
+            <label for="geminiApiKey"><i data-lucide="key"></i> Gemini API Key (Optional)</label>
+            <input type="password" id="geminiApiKey" placeholder="AI Summaries (auto-saves)" class="styled-input" style="margin-top: 6px;">
+          </div>
+
+          <div class="setting-item toggle-item">
+            <div class="toggle-text">
+              <label for="autoplaySpeech"><i data-lucide="play-circle"></i> Autoplay Audio</label>
+              <p>Read news automatically on swipe</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="autoplaySpeech">
+              <span class="slider round"></span>
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <div class="drawer-footer">
+        <p>Powered by GNews & NewsAPI</p>
+        <span class="v-number">v2.0.0</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Viewport for Snap-Scrolling Cards -->
+  <main class="app-viewport">
+    <div class="cards-container" id="cardsContainer">
+      <!-- Cards will be dynamically injected here -->
+      
+      <!-- Initial Loading Skeleton State -->
+      <div class="card-skeleton">
+        <div class="skeleton-image"></div>
+        <div class="skeleton-text line-1"></div>
+        <div class="skeleton-text line-2"></div>
+        <div class="skeleton-text line-3"></div>
+        <div class="skeleton-text line-4"></div>
+        <div class="skeleton-footer"></div>
+      </div>
+    </div>
+    
+    <!-- Desktop Navigation Buttons -->
+    <div class="desktop-nav-buttons" id="desktopNavButtons">
+      <button id="btnNavUp" title="Previous Article (Up Arrow)"><i data-lucide="chevron-up"></i></button>
+      <button id="btnNavDown" title="Next Article (Down Arrow)"><i data-lucide="chevron-down"></i></button>
+    </div>
+    
+    <!-- Floating Quick Navigation Hints -->
+    <div class="swipe-hint" id="swipeHint">
+      <i data-lucide="chevron-up" class="animate-bounce"></i>
+      <span>Swipe up for next news</span>
+    </div>
+    
+    <!-- Audio Visualizer Overlay (bottom right when playing) -->
+    <div class="mini-equalizer" id="miniEqualizer">
+      <div class="eq-bar"></div>
+      <div class="eq-bar"></div>
+      <div class="eq-bar"></div>
+      <span class="eq-text">Reading Aloud</span>
+    </div>
+  </main>
+
+  <!-- Dedicated Home Screen -->
+  <div class="home-screen" id="homeScreen">
+    <div class="home-left-pane">
+      <h2 class="pane-title">Categories</h2>
+      <div class="home-categories-grid" id="homeCategoriesGrid">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+    <div class="home-center-pane">
+      <div class="home-logo-container">
+        <span class="logo-pulse large"></span>
+        <h1 class="home-app-name">PulseNews</h1>
+      </div>
+      <div class="quote-container">
+        <i data-lucide="quote" class="quote-icon"></i>
+        <p class="quote-text" id="motivationalQuote"></p>
+        <span class="quote-author" id="motivationalAuthor"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Screen -->
+  <div class="profile-screen" id="profileScreen">
+    <!-- Login State -->
+    <div class="profile-login" id="profileLogin">
+      <div class="profile-login-card">
+        <div class="profile-avatar-placeholder">
+          <i data-lucide="user-circle-2"></i>
+        </div>
+        <h2>Welcome to PulseNews</h2>
+        <p class="profile-subtitle">Sign in with your phone number</p>
+        
+        <div class="otp-form" id="otpForm">
+          <div class="phone-input-group" id="phoneStep">
+            <div class="input-wrapper">
+              <span class="input-prefix">+91</span>
+              <input type="tel" id="phoneInput" placeholder="Enter phone number" maxlength="10" autocomplete="tel">
+            </div>
+            <button class="otp-btn" id="sendOtpBtn">Send OTP</button>
+          </div>
+          
+          <div class="otp-input-group hidden" id="otpStep">
+            <p class="otp-sent-msg">OTP sent to <span id="otpPhoneDisplay"></span></p>
+            <div class="otp-boxes">
+              <input type="text" maxlength="1" class="otp-box" data-idx="0" inputmode="numeric">
+              <input type="text" maxlength="1" class="otp-box" data-idx="1" inputmode="numeric">
+              <input type="text" maxlength="1" class="otp-box" data-idx="2" inputmode="numeric">
+              <input type="text" maxlength="1" class="otp-box" data-idx="3" inputmode="numeric">
+              <input type="text" maxlength="1" class="otp-box" data-idx="4" inputmode="numeric">
+              <input type="text" maxlength="1" class="otp-box" data-idx="5" inputmode="numeric">
+            </div>
+            <button class="otp-btn" id="verifyOtpBtn">Verify & Sign In</button>
+            <button class="otp-link-btn" id="changePhoneBtn">Change number</button>
+          </div>
+        </div>
+        <p class="otp-error hidden" id="otpError"></p>
+      </div>
+    </div>
+    
+    <!-- Logged In State -->
+    <div class="profile-dashboard hidden" id="profileDashboard">
+      <div class="profile-dash-card">
+        <div class="profile-avatar-circle" id="profileAvatarCircle">
+          <i data-lucide="user"></i>
+        </div>
+        <input type="text" id="profileNameInput" class="profile-name-input" placeholder="Your Name">
+        <p class="profile-phone-display" id="profilePhoneText"></p>
+        
+        <div class="profile-stats">
+          <div class="stat-item">
+            <span class="stat-num" id="statBookmarks">0</span>
+            <span class="stat-label">Bookmarks</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num" id="statRead">0</span>
+            <span class="stat-label">Read</span>
+          </div>
+        </div>
+        
+        <button class="profile-save-btn" id="profileSaveBtn">
+          <i data-lucide="save"></i> Save Profile
+        </button>
+        <button class="profile-logout-btn" id="profileLogoutBtn">
+          <i data-lucide="log-out"></i> Sign Out
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-item active" data-tab="home" id="navHome">
+      <i data-lucide="home"></i>
+      <span>Home</span>
+    </button>
+    <button class="nav-item" id="navExplore">
+      <i data-lucide="compass"></i>
+      <span>Explore</span>
+    </button>
+    <button class="nav-item" data-tab="bookmarks" id="navBookmarks">
+      <i data-lucide="bookmark"></i>
+      <span>Bookmarks</span>
+    </button>
+    <button class="nav-item" data-tab="profile" id="navProfile">
+      <i data-lucide="user"></i>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+  <!-- Toast Notification System -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  </div> <!-- End #app -->
+
+  <!-- Entry Script -->
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
